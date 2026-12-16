@@ -21,6 +21,18 @@ MODULES = [
 ]
 
 
+def _log(lines: list[str]) -> None:
+    try:
+        import os
+        import tempfile
+
+        with open(os.path.join(tempfile.gettempdir(), "hamo_selftest.log"), "w",
+                  encoding="utf-8") as handle:
+            handle.write("\n".join(lines))
+    except Exception:
+        pass
+
+
 def selftest() -> int:
     problems: list[str] = []
     for name in MODULES:
@@ -54,11 +66,12 @@ def selftest() -> int:
         problems.append(f"Qt runtime: {exc}")
 
     if problems:
-        print("SELFTEST FAILED")
-        for item in problems:
-            print(" -", item)
+        lines = ["SELFTEST FAILED"] + [f" - {item}" for item in problems]
+        print("\n".join(lines))
+        _log(lines)
         return 1
     print("SELFTEST OK")
+    _log(["SELFTEST OK"])
     return 0
 
 

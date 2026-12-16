@@ -2,7 +2,8 @@
 """PyInstaller spec for Hamo.exe (single file, no console)."""
 import os
 
-from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.hooks import (collect_all, collect_data_files,
+                                     collect_dynamic_libs)
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))  # noqa: F821
 
@@ -12,7 +13,7 @@ hiddenimports = []
 
 for package in ("faster_whisper", "ctranslate2", "av", "onnxruntime", "tokenizers",
                 "huggingface_hub", "pycaw", "comtypes", "edge_tts", "pyttsx3",
-                "sounddevice", "numpy"):
+                "sounddevice", "numpy", "_sounddevice_data"):
     try:
         pkg_datas, pkg_binaries, pkg_hidden = collect_all(package)
         datas += pkg_datas
@@ -21,7 +22,15 @@ for package in ("faster_whisper", "ctranslate2", "av", "onnxruntime", "tokenizer
     except Exception:
         pass
 
-hiddenimports += ["PySide6.QtMultimedia", "PySide6.QtNetwork"]
+for package in ("_sounddevice_data", "sounddevice"):
+    try:
+        datas += collect_data_files(package)
+        binaries += collect_dynamic_libs(package)
+    except Exception:
+        pass
+
+hiddenimports += ["PySide6.QtMultimedia", "PySide6.QtNetwork", "_sounddevice_data",
+                  "onnxruntime.capi._pybind_state"]
 
 a = Analysis(  # noqa: F821
     [os.path.join(ROOT, "run_hamo.py")],

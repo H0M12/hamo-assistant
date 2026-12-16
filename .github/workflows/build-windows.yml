@@ -43,6 +43,8 @@ jobs:
         run: |
           $proc = Start-Process -FilePath "dist\Hamo.exe" -ArgumentList "--selftest" -Wait -PassThru
           Write-Host "self-test exit code: $($proc.ExitCode)"
+          $log = Join-Path $env:TEMP "hamo_selftest.log"
+          if (Test-Path $log) { Get-Content $log | Write-Host }
           if ($proc.ExitCode -ne 0) { throw "Hamo.exe self-test failed" }
 
       - uses: actions/upload-artifact@v4
