@@ -110,5 +110,11 @@ PyInstaller on `windows-latest`, and attached to the release.
 [Pillow](https://python-pillow.org) ·
 [pyttsx3](https://github.com/nateshmbhat/pyttsx3)
 
+### Contact the developer
+Built by **H0M | ENG_HAMDI** — [h0m12.github.io](https://h0m12.github.io)
+
+Inside the app: the "تواصل مع المطور" button under the chat box, and the same entry
+in the tray menu, both open the site in the default browser.
+
 ### License
 MIT © Hamdi Mohamed

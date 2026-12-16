@@ -70,6 +70,7 @@ DEFAULTS: dict = {
         "scale": 1.0,
         "accent": "#22d3ee",
         "start_hidden": False,
+        "developer_url": "https://h0m12.github.io",
         "pos": None,
     },
 }

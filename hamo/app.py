@@ -94,6 +94,7 @@ class Hamo(QObject):
         self.chat.submitted.connect(self.handle_text)
         self.chat.close_requested.connect(self.chat.hide)
         self.chat.mic_toggled.connect(self._toggle_listening)
+        self.chat.developer_clicked.connect(self.open_developer_site)
         self.avatar.clicked.connect(self.chat.toggle)
 
         self.listener.transcript.connect(self._on_transcript)
@@ -147,6 +148,9 @@ class Hamo(QObject):
         act_listen = QAction("اسمعني دلوقتي", menu)
         act_listen.triggered.connect(self._hotkey_pressed)
         menu.addAction(act_listen)
+        act_dev = QAction("تواصل مع المطور", menu)
+        act_dev.triggered.connect(self.open_developer_site)
+        menu.addAction(act_dev)
         act_settings = QAction("ملف الإعدادات", menu)
         act_settings.triggered.connect(self.open_settings)
         menu.addAction(act_settings)
@@ -157,6 +161,13 @@ class Hamo(QObject):
         self.tray.setContextMenu(menu)
         self.tray.show()
         self.avatar.menu_requested.connect(self.open_settings)
+
+    def open_developer_site(self) -> None:
+        url = str(self.cfg.get_path("ui.developer_url", "https://h0m12.github.io"))
+        if tools.run("open_url", {"url": url}).startswith("فتحت"):
+            self.chat.add_message("system", f"فتحت موقع المطور: {url}")
+        else:
+            self.chat.add_message("system", f"موقع المطور: {url}")
 
     def open_settings(self) -> None:
         path = str(self.cfg.path)

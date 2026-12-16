@@ -15,6 +15,7 @@ class ChatWindow(QWidget):
     submitted = Signal(str)
     close_requested = Signal()
     mic_toggled = Signal(bool)
+    developer_clicked = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -92,6 +93,20 @@ class ChatWindow(QWidget):
         self.send.clicked.connect(self._send)
         row.addWidget(self.send)
         root.addLayout(row)
+
+        footer = QHBoxLayout()
+        footer.setContentsMargins(2, 0, 2, 0)
+        self.dev_link = QPushButton("تواصل مع المطور ↗")
+        self.dev_link.setCursor(Qt.PointingHandCursor)
+        self.dev_link.setToolTip("h0m12.github.io")
+        self.dev_link.setStyleSheet(
+            "QPushButton{background:transparent;border:none;color:#7dd3fc;"
+            "font:400 12px 'Segoe UI';text-align:right;padding:0;}"
+            "QPushButton:hover{color:#22d3ee;text-decoration:underline;}")
+        self.dev_link.clicked.connect(self.developer_clicked.emit)
+        footer.addStretch(1)
+        footer.addWidget(self.dev_link)
+        root.addLayout(footer)
 
     # ------------------------------------------------------------------
     def _on_mic(self, checked: bool) -> None:
