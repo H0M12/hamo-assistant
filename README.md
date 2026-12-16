@@ -19,24 +19,24 @@ A Windows desktop assistant: talk to it, it talks back, and it actually controls
 
 ### المميزات
 - **شخصية على الشاشة** بترمش وتتنفس وتتحرك، وبتغير لونها حسب حالتها (سامع / بيفكر / بيتكلم).
-- **صوت طبيعي**: أصوات مايكروسوفت العصبية (edge-tts) بالعامية المصرية — `ar-EG-SalmaNeural` أو `ar-EG-ShakirNeural`.
+- **صوت مصري**: بروفايل صوت ثابت بالعامية المصرية (`ar-EG-SalmaNeural`) بدرجة نغمة وسرعة مضبوطين عشان يبقى صوته هو، مع بديل ويندوز لو مفيش نت.
 - **كلامك بيتفهم محليًا**: موديل Whisper (faster-whisper) شغال على جهازك، مفيش صوت بيطلع من الجهاز.
-- **مخ ذكي**: أي موديل عبر Ollama أو أي سيرفر متوافق مع OpenAI (LM Studio, Groq, OpenRouter...).
+- **مخ جوّه التطبيق**: موديل Qwen2.5-3B كمّي (GGUF) شغال محليًا على جهازك عبر llama.cpp — مفيش سيرفر ولا إنترنت بعد أول تشغيل.
+- **اختياري**: أي موديل عبر Ollama أو أي سيرفر متوافق مع OpenAI (LM Studio, Groq, OpenRouter...).
 - **تحكم حقيقي**: ٢٦ أداة (برامج، صوت، ميديا، لقطات شاشة، كتابة، نوافذ، ملفات، ملاحظات، طاقة).
 - **شغال حتى بدون موديل**: فيه أوامر جاهزة بالعربي والإنجليزي بتشتغل لو مفيش موديل متسطّب.
 - **اختصار عام**: `Ctrl + Alt + H` يفتح السماع من أي مكان.
 
 ### التسطيب
 1. نزّل `Hamo.exe` من صفحة [Releases](../../releases/latest).
-2. دبل كليك. أول تشغيل محتاج نت مرة واحدة عشان ينزّل موديل الكلام (حوالي ٥٠٠ ميجا).
-3. عشان تفهم أي كلام (مش أوامر جاهزة بس): سطّب [Ollama](https://ollama.com) وشغّل:
-   ```
-   ollama pull qwen2.5:7b-instruct
-   ```
-4. خلاص. هامو هيظهر على الشاشة، اتكلم أو اكتب في الشات.
+2. دبل كليك. أول تشغيل بيعمل كل حاجة لوحده: بينزّل موديل الكلام وموديل المخ
+   (حوالي ٢.٥ جيجا، مرة واحدة بس) وبيوريك شريط تقدم.
+3. بعد كده التطبيق شغال لوحده، بدون نت وبدون أي حاجة تتسطّب.
 
-> ملاحظة صريحة: ملف الـexe بيتعمل تلقائيًا على GitHub Actions (ويندوز ٦٤ بت).
-> أول فتح بيكون بطيء شوية (٢٠–٤٠ ثانية) لأنه بيفك الملفات المؤقتة، بعدها عادي.
+> مفيش Ollama ومفيش تيرمنال. لو عايز موديل أكبر بعدين، تقدر تخلي هامو يستخدم
+> Ollama من ملف الإعدادات (`llm.provider = "ollama"`).
+
+> أول فتحة للـexe نفسه بتاخد ٢٠–٤٠ ثانية لأنه بيفك الملفات المؤقتة، بعدها عادي.
 
 ### الإعدادات
 كل حاجة في ملف واحد: `%APPDATA%\Hamo\config.json`
@@ -79,10 +79,12 @@ loud, and it runs real actions on the PC through 26 tools.
 
 ### Install
 1. Download `Hamo.exe` from [Releases](../../releases/latest).
-2. Double-click it. First launch needs internet once to fetch the speech model.
-3. Optional but recommended, for real conversation: install [Ollama](https://ollama.com)
-   and `ollama pull qwen2.5:7b-instruct`.
-4. Settings live in `%APPDATA%\Hamo\config.json`.
+2. Double-click it. On first run the app fetches its own speech model and its own
+   language model (~2.5 GB, once, with a progress window).
+3. After that it runs fully offline. Nothing else to install.
+
+Optional: point `llm.provider` at `ollama` in `%APPDATA%\Hamo\config.json` to use a
+bigger model you already have.
 
 ### How it is put together
 ```

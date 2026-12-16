@@ -13,7 +13,7 @@ hiddenimports = []
 
 for package in ("faster_whisper", "ctranslate2", "av", "onnxruntime", "tokenizers",
                 "huggingface_hub", "pycaw", "comtypes", "edge_tts", "pyttsx3",
-                "sounddevice", "numpy", "_sounddevice_data"):
+                "sounddevice", "numpy", "_sounddevice_data", "llama_cpp"):
     try:
         pkg_datas, pkg_binaries, pkg_hidden = collect_all(package)
         datas += pkg_datas

@@ -13,6 +13,7 @@ MODULES = [
     "PySide6.QtMultimedia",
     "PySide6.QtNetwork",
     "faster_whisper",
+    "llama_cpp",
     "edge_tts",
     "sounddevice",
     "numpy",
@@ -42,9 +43,9 @@ def selftest() -> int:
             problems.append(f"{name}: {exc}")
 
     try:
-        from hamo import app, config, llm, tools  # noqa: F401
+        from hamo import app, config, llm, local_llm, setup_models, tools  # noqa: F401
         from hamo.speech import stt, tts  # noqa: F401
-        from hamo.ui import avatar, character, chat  # noqa: F401
+        from hamo.ui import avatar, character, chat, setup  # noqa: F401
     except Exception as exc:  # noqa: BLE001
         import traceback
 
