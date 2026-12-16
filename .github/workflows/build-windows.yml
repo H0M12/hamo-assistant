@@ -38,6 +38,13 @@ jobs:
           Write-Host ("Hamo.exe size: {0:N1} MB" -f ($size / 1MB))
           if ($size -lt 20MB) { throw "Hamo.exe looks too small to be a full build" }
 
+      - name: Self-test the executable
+        shell: pwsh
+        run: |
+          $proc = Start-Process -FilePath "dist\Hamo.exe" -ArgumentList "--selftest" -Wait -PassThru
+          Write-Host "self-test exit code: $($proc.ExitCode)"
+          if ($proc.ExitCode -ne 0) { throw "Hamo.exe self-test failed" }
+
       - uses: actions/upload-artifact@v4
         with:
           name: Hamo-windows-x64
