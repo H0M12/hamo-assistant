@@ -46,7 +46,9 @@ def selftest() -> int:
         from hamo.speech import stt, tts  # noqa: F401
         from hamo.ui import avatar, character, chat  # noqa: F401
     except Exception as exc:  # noqa: BLE001
-        problems.append(f"hamo package: {exc}")
+        import traceback
+
+        problems.append("hamo package: " + traceback.format_exc().replace("\n", " | "))
 
     try:
         from PySide6.QtWidgets import QApplication
@@ -63,7 +65,9 @@ def selftest() -> int:
         painter.end()
         app.quit()
     except Exception as exc:  # noqa: BLE001
-        problems.append(f"Qt runtime: {exc}")
+        import traceback
+
+        problems.append("Qt runtime: " + traceback.format_exc().replace("\n", " | "))
 
     if problems:
         lines = ["SELFTEST FAILED"] + [f" - {item}" for item in problems]
