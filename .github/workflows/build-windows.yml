@@ -1,0 +1,58 @@
+name: Build Hamo.exe
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build Hamo.exe
+        run: pyinstaller build/hamo.spec --noconfirm --clean
+
+      - name: Check the executable
+        shell: pwsh
+        run: |
+          $exe = "dist/Hamo.exe"
+          if (-not (Test-Path $exe)) { throw "Hamo.exe was not produced" }
+          $size = (Get-Item $exe).Length
+          Write-Host ("Hamo.exe size: {0:N1} MB" -f ($size / 1MB))
+          if ($size -lt 20MB) { throw "Hamo.exe looks too small to be a full build" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hamo-windows-x64
+          path: dist/Hamo.exe
+          retention-days: 30
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Hamo 1.0.0
+          body: |
+            Hamo 1.0.0 - Windows x64
+
+            Download `Hamo.exe` and double-click it. First launch needs internet
+            once so the speech model can download.
+          files: dist/Hamo.exe
