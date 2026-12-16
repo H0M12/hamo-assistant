@@ -74,13 +74,15 @@ class Speaker(QObject):
             import edge_tts
 
             voice = str(self.cfg.get_path("tts.voice", "ar-EG-SalmaNeural"))
-            rate = str(self.cfg.get_path("tts.rate", "+0%"))
+            rate = str(self.cfg.get_path("tts.rate", "-6%"))
+            pitch = str(self.cfg.get_path("tts.pitch", "-2Hz"))
             volume = str(self.cfg.get_path("tts.volume", "+0%"))
             handle, path = tempfile.mkstemp(prefix="hamo_", suffix=".mp3")
             os.close(handle)
 
             async def run() -> None:
-                communicate = edge_tts.Communicate(text, voice, rate=rate, volume=volume)
+                communicate = edge_tts.Communicate(text, voice, rate=rate,
+                                                   volume=volume, pitch=pitch)
                 await communicate.save(path)
 
             asyncio.run(run())

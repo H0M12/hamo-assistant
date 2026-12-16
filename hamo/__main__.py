@@ -40,11 +40,26 @@ def main() -> int:
     if not _single_instance():
         return 0
 
-    from .app import Hamo
     from .config import Config
+    from .setup_models import SetupTask
+    from .ui.setup import SetupWindow
 
     cfg = Config()
     cfg.save()
+
+    # First run: fetch the models so the app is self-contained afterwards.
+    if SetupTask(cfg, None, None, None).needed():
+        window = SetupWindow()
+        task = SetupTask(cfg, window.progress.emit,
+                         lambda: window.finished.emit(True), window.failed.emit)
+        window.finished.connect(lambda _ready: app.quit())
+        window.show()
+        task.start()
+        app.exec()
+        window.close()
+
+    from .app import Hamo
+
     hamo = Hamo(app, cfg)
     hamo.start()
     return app.exec()
