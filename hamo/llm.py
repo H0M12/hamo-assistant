@@ -47,6 +47,9 @@ class Brain:
         self.user_name = user_name
         self.history: list[dict] = []
         self.tools_mode = "native"
+        if str(cfg.get_path("llm.provider", "local")).lower() == "local":
+            # llama.cpp models answer through the JSON protocol below
+            self.tools_mode = "json"
 
     # ------------------------------------------------------------------
     def _system(self) -> dict:
@@ -81,7 +84,17 @@ class Brain:
 
     # ------------------------------------------------------------------
     def _complete(self, messages: list[dict]) -> dict:
-        provider = str(self.cfg.get_path("llm.provider", "ollama")).lower()
+        provider = str(self.cfg.get_path("llm.provider", "local")).lower()
+        if provider == "local":
+            from .local_llm import LocalModel, LocalModelError
+
+            try:
+                text = LocalModel.get(self.cfg).complete(
+                    messages, float(self.cfg.get_path("llm.temperature", 0.6)))
+            except LocalModelError as exc:
+                raise BrainError(str(exc)) from exc
+            return {"content": text, "calls": [],
+                    "raw_assistant": {"role": "assistant", "content": text}}
         model = self.cfg.get_path("llm.model", "qwen2.5:7b-instruct")
         temperature = float(self.cfg.get_path("llm.temperature", 0.6))
         use_tools = self.tools_mode == "native"
@@ -202,7 +215,14 @@ class Brain:
 
 
 def health_check(cfg) -> tuple[bool, str]:
-    """Quick check that the configured model server answers."""
+    """Quick check that the configured model is usable."""
+    if str(cfg.get_path("llm.provider", "local")).lower() == "local":
+        from .local_llm import LocalModel
+
+        model = LocalModel.get(cfg)
+        if model.is_ready():
+            return True, "الموديل المحلي جاهز"
+        return False, "موديل المخ لسه ما نزّلش"
     base = str(cfg.get_path("llm.base_url", "")).rstrip("/")
     try:
         resp = requests.get(base + "/api/tags", timeout=4)

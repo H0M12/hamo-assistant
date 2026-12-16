@@ -16,13 +16,21 @@ DEFAULTS: dict = {
     "user_name": "Hamdi",
     "language": "ar",
     "llm": {
-        "provider": "ollama",
+        "provider": "local",
         "base_url": "http://localhost:11434",
         "model": "qwen2.5:7b-instruct",
         "api_key": "",
         "temperature": 0.6,
         "timeout": 120,
         "max_tool_rounds": 4,
+        "local": {
+            "model_url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf",
+            "model_file": "qwen2.5-3b-instruct-q4_k_m.gguf",
+            "context": 4096,
+            "max_tokens": 512,
+            "threads": 0,
+            "chat_format": "",
+        },
     },
     "stt": {
         "model": "small",
@@ -34,7 +42,8 @@ DEFAULTS: dict = {
     "tts": {
         "engine": "edge",
         "voice": "ar-EG-SalmaNeural",
-        "rate": "+0%",
+        "rate": "-6%",
+        "pitch": "-2Hz",
         "volume": "+0%",
     },
     "audio": {
